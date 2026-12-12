@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Run the CLI binary. Extra args are passed after cargo run --.
+set -euo pipefail
+
+# shellcheck source=scripts/_lib.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/_lib.sh"
+require_cargo
+
+echo "→ cargo run -- $*"
+cargo run -- "$@"

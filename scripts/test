@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Run tests. Extra args are passed to cargo test.
+set -euo pipefail
+
+# shellcheck source=scripts/_lib.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/_lib.sh"
+require_cargo
+
+echo "→ cargo test $*"
+cargo test "$@"

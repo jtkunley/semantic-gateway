@@ -1,0 +1,53 @@
+# Semantic Gateway
+
+In-memory simulation of a fictional subscription business. Foundation is a
+deterministic rule engine; v1.0 adds natural-language interpretation without
+weakening business authority.
+
+**Business rules** (self-contained operational rules):
+[`docs/business-rules.md`](./docs/business-rules.md)
+
+**Project requirements** (acceptance, scenarios, semantic gates):
+[`semantic-gateway-foundation-v1-requirements.md`](./semantic-gateway-foundation-v1-requirements.md)
+
+## Status
+
+Scaffolding only. No business logic yet.
+
+## Intended layout (not implemented)
+
+```text
+src/
+  lib.rs                 crate root / public surface
+  domain/                entities, lifecycles, vocabulary
+  capabilities/          typed operations (BIL-*, SUB-*, ACC-*)
+  rules/                 GEN / BIL / SUB / ACC guards
+  scenarios/             SC-01..SC-15 fixtures and reset
+  store/                 in-memory state and inspection
+tests/
+  foundation/            F-A01..F-A27 acceptance cases
+  support/               shared fixtures
+```
+
+CLI and interpretation layers come after Foundation acceptance.
+
+## Prerequisites
+
+- Rust via Homebrew `rustup` + stable toolchain (`rustc` / `cargo` 1.100+).
+- Shell PATH should include `/opt/homebrew/opt/rustup/bin` (added to `~/.zprofile`).
+
+## Scripts
+
+From the repo root:
+
+```text
+./scripts/install   # stable toolchain, rustfmt, clippy, cargo fetch
+./scripts/build     # cargo build  (extra args forwarded)
+./scripts/test      # cargo test   (extra args forwarded)
+./scripts/run       # cargo run -- (extra args forwarded)
+```
+
+## Milestones
+
+1. **Foundation** — deterministic simulation, no AI (F1–F8).
+2. **v1.0** — natural-language interaction on the same rules (V9–V12).

@@ -1,0 +1,19 @@
+# Rust / Cargo
+/target/
+**/*.rs.bk
+
+# Editor / OS
+.DS_Store
+*.swp
+*.swo
+.idea/
+.vscode/
+*.code-workspace
+
+# Env / local secrets
+.env
+.env.*
+!.env.example
+
+# Tooling caches
+.codegraph/cache/

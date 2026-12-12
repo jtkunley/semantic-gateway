@@ -1,0 +1,8 @@
+---
+description: CodeGraph is enabled for this repository (symbol/search/impact index via project MCP).
+alwaysApply: false
+---
+
+# CodeGraph
+
+Enabled for this repo. Project MCP entry is in `.cursor/mcp.json`. Index with `codegraph init` after source files exist.

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Build the project. Extra args are passed to cargo build.
+set -euo pipefail
+
+# shellcheck source=scripts/_lib.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/_lib.sh"
+require_cargo
+
+echo "→ cargo build $*"
+cargo build "$@"

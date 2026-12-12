@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Ensure Rust toolchain and project dependencies are available.
+set -euo pipefail
+
+# shellcheck source=scripts/_lib.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/_lib.sh"
+
+if ! command -v rustup >/dev/null 2>&1; then
+  echo "error: rustup not found." >&2
+  echo "Install with: brew install rustup && rustup default stable" >&2
+  echo "Then add to PATH: export PATH=\"/opt/homebrew/opt/rustup/bin:\$PATH\"" >&2
+  exit 1
+fi
+
+echo "→ rustup toolchain (stable)"
+rustup toolchain install stable --profile default
+rustup default stable
+rustup component add rustfmt clippy
+
+echo "→ cargo fetch"
+cargo fetch
+
+echo "ok: $(rustc --version) / $(cargo --version)"
