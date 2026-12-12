@@ -12,8 +12,8 @@ weakening business authority.
 
 ## Status
 
-CLI commands + service handlers (log-only). Domain, rules, store, and scenarios
-are added only when implemented — no empty stub modules.
+CLI commands + service handlers (log-only) + domain models. Rules, store, and
+scenarios are added only when implemented.
 
 ## Layout
 
@@ -21,12 +21,13 @@ are added only when implemented — no empty stub modules.
 src/
   commands/                 CLI prompt, clap one-shot, navigation tree/
   services/                 one run() file per operation (domain folders)
+  domain/                   entity types, outcomes, structural validation
   lib.rs
   main.rs
 ```
 
-**Planned** (create when filling in real code): `domain/`, `rules/`, `store/`,
-`scenarios/`, `error/`, `tests/foundation/`.  
+**Planned** (create when filling in real code): `rules/`, `store/`, `scenarios/`,
+`tests/foundation/`.  
 Call direction: `commands → services → domain + rules + store`.
 
 One file per responsibility.
