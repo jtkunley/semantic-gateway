@@ -1,10 +1,21 @@
 #!/usr/bin/env bash
-# Run the CLI binary. Extra args are passed after cargo run --.
+# Run the CLI. If the first arg is a canned customer handle, load that account.
+# Examples:
+#   ./scripts/run jordan
+#   ./scripts/run sam billing view
+#   ./scripts/run billing view          # default customer (alex)
 set -euo pipefail
 
 # shellcheck source=scripts/_lib.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/_lib.sh"
 require_cargo
 
-echo "→ cargo run -- $*"
-cargo run -- "$@"
+if [[ $# -ge 1 && -f "${ROOT}/data/customers/${1}.json" ]]; then
+  customer="$1"
+  shift
+  echo "→ cargo run -- --customer ${customer} $*"
+  cargo run -- --customer "${customer}" "$@"
+else
+  echo "→ cargo run -- $*"
+  cargo run -- "$@"
+fi

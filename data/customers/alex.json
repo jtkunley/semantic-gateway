@@ -1,0 +1,18 @@
+{
+  "handle": "alex",
+  "setup": "active-no-subscription",
+  "effective_date": "2024-06-15",
+  "account": {
+    "id": "acc-alex",
+    "status": "active",
+    "identity_verified": false,
+    "profile": {
+      "display_name": "Alex Rivera",
+      "email": "alex@example.test"
+    }
+  },
+  "subscriptions": [],
+  "charges": [],
+  "refund_requests": [],
+  "disputes": []
+}

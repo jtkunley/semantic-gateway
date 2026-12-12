@@ -8,7 +8,7 @@ use std::path::PathBuf;
 use clap::{Parser, Subcommand};
 use tracing::info;
 
-use crate::scenarios::load_scenario;
+use crate::customers::load_customer;
 use crate::services;
 use crate::store::SimulationState;
 
@@ -21,20 +21,20 @@ use self::tree::{
 #[command(
     name = "semantic-gateway",
     about = "Semantic Gateway — deterministic business simulation CLI",
-    long_about = "Loads a JSON scenario into the in-memory store on startup.\n\
-Interactive prompt by default. Pass a command path for one-shot execution.\n\n\
+    long_about = "Load a canned customer by handle, then open the prompt or run a command.\n\n\
 Examples:\n  \
-  semantic-gateway\n  \
-  semantic-gateway --scenario cust-1/active-basic-recent-charge\n  \
-  semantic-gateway billing view"
+  ./scripts/run jordan\n  \
+  ./scripts/run sam billing view\n  \
+  cargo run -- --customer jordan\n  \
+  cargo run -- --customer sam billing view"
 )]
 pub struct Cli {
-    /// Scenario path under the data directory: `{customer}/{setup}`
-    #[arg(long, default_value = "cust-1/active-no-subscription")]
-    scenario: String,
+    /// Customer handle (`data/customers/{handle}.json`)
+    #[arg(short = 'c', long = "customer", default_value = "alex", value_name = "HANDLE")]
+    customer: String,
 
-    /// Directory containing scenario JSON files
-    #[arg(long, default_value = "data/scenarios")]
+    /// Directory containing canned customer JSON files
+    #[arg(long, default_value = "data/customers")]
     data_dir: PathBuf,
 
     #[command(subcommand)]
@@ -134,21 +134,20 @@ enum SupportSubscriptionAction {
     Restore,
 }
 
-/// Parse CLI args, load scenario JSON, and run prompt or one-shot command.
+/// Parse CLI args, load canned customer, and run prompt or one-shot command.
 pub fn run() -> Result<(), Box<dyn std::error::Error>> {
     let cli = Cli::parse();
-    let loaded = load_scenario(&cli.data_dir, &cli.scenario)?;
+    let loaded = load_customer(&cli.data_dir, &cli.customer)?;
     match cli.command {
         None | Some(RootCommand::Prompt) => prompt::run(loaded),
         Some(other) => {
             let command = map_root(other);
             info!(
                 event = "oneshot",
-                scenario_id = %loaded.id,
-                customers = loaded.state.customer_count(),
+                customer = %loaded.handle,
+                setup = %loaded.setup,
                 "dispatching one-shot command"
             );
-            // State is loaded for future service use; handlers are still log-only.
             let _state: SimulationState = loaded.state;
             services::dispatch(command);
             Ok(())

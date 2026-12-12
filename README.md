@@ -12,27 +12,35 @@ weakening business authority.
 
 ## Status
 
-CLI loads JSON scenario fixtures into the in-memory store on startup. Service
-handlers are still log-only. Rules come next.
+CLI loads a canned customer by handle into the in-memory store. Service handlers
+are still log-only. Rules come next.
 
 ## Layout
 
 ```text
-data/scenarios/{customer}/  setup-named JSON (e.g. cust-1/active-no-subscription.json)
+data/customers/             alex.json, jordan.json, sam.json
 src/
   commands/                 CLI prompt, clap one-shot, navigation tree/
   services/                 one run() file per operation (domain folders)
   domain/                   entity types, outcomes, structural validation
   store/                    simulation state, inspect, mutate, reset
-  scenarios/                JSON load → domain/store
+  customers/                JSON load by handle → domain/store
   lib.rs
   main.rs
 ```
 
 **Planned** (create when filling in real code): `rules/`, `tests/foundation/`.  
-Call direction: `commands → services → domain + rules + store` (scenarios feed store).
+Call direction: `commands → services → domain + rules + store` (customers feed store).
 
 One file per responsibility.
+
+## Canned customers
+
+| Handle | Setup |
+|---|---|
+| `alex` | Active account, no subscription, no charges |
+| `jordan` | Active Basic subscription, one recent settled charge |
+| `sam` | Locked account (unverified), Premium subscription, one charge |
 
 ## Prerequisites
 
@@ -52,21 +60,24 @@ From the repo root:
 
 ## CLI
 
-Interactive prompt (default: `cust-1/active-no-subscription`):
+```text
+./scripts/run alex
+./scripts/run jordan
+./scripts/run sam billing view
+```
+
+`./scripts/run` treats the first arg as a customer handle when `data/customers/{handle}.json` exists.
+
+Equivalent with cargo:
 
 ```text
-./scripts/run
-cargo run -- --scenario cust-1/active-basic-recent-charge
+cargo run -- --customer jordan
+cargo run -- --customer sam billing view
 ```
+
+Default customer is `alex` if omitted.
 
 Navigation: enter a group (`billing`), run a leaf (`view`), `back` / `..`, `help`, `quit`.
-
-One-shot (handlers log only for now):
-
-```text
-cargo run -- billing view
-cargo run -- --scenario cust-1/active-basic-recent-charge billing view
-```
 
 Command tree: `billing` · `subscription` · `account` · `support` (dispute / refund / subscription).
 

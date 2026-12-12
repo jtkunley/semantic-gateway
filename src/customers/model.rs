@@ -1,19 +1,12 @@
-//! Serde DTOs for scenario JSON files (data only — no policy).
+//! Serde DTOs for canned customer JSON (data only — no policy).
 
 use serde::Deserialize;
 
 #[derive(Debug, Deserialize)]
-pub struct ScenarioFile {
-    pub id: String,
-    #[serde(default)]
-    pub description: Option<String>,
-    pub effective_date: String,
-    pub customers: Vec<CustomerFile>,
-}
-
-#[derive(Debug, Deserialize)]
 pub struct CustomerFile {
-    pub id: String,
+    pub handle: String,
+    pub setup: String,
+    pub effective_date: String,
     pub account: AccountFile,
     #[serde(default)]
     pub subscriptions: Vec<SubscriptionFile>,
