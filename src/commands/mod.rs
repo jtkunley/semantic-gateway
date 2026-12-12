@@ -25,12 +25,12 @@ use self::tree::{
 Interactive prompt by default. Pass a command path for one-shot execution.\n\n\
 Examples:\n  \
   semantic-gateway\n  \
-  semantic-gateway --scenario sc-02\n  \
+  semantic-gateway --scenario cust-1/active-basic-recent-charge\n  \
   semantic-gateway billing view"
 )]
 pub struct Cli {
-    /// Scenario file stem under the data directory (e.g. sc-01 → sc-01.json)
-    #[arg(long, default_value = "sc-01")]
+    /// Scenario path under the data directory: `{customer}/{setup}`
+    #[arg(long, default_value = "cust-1/active-no-subscription")]
     scenario: String,
 
     /// Directory containing scenario JSON files

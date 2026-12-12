@@ -20,7 +20,11 @@ pub struct LoadedScenario {
     pub state: SimulationState,
 }
 
-/// Load `{data_dir}/{scenario}.json`, build state, and capture baseline for reset.
+/// Load a scenario JSON into the store and capture a reset baseline.
+///
+/// Layout: `{data_dir}/{customer}/{setup}.json`
+/// Example: `data/scenarios/cust-1/active-no-subscription.json`
+/// Pass `scenario` as `cust-1/active-no-subscription` (optional `.json` suffix).
 pub fn load_scenario(
     data_dir: impl AsRef<Path>,
     scenario: &str,
@@ -69,8 +73,8 @@ mod tests {
     }
 
     #[test]
-    fn loads_sc_01() {
-        let loaded = load_scenario(data_dir(), "sc-01").unwrap();
+    fn loads_active_no_subscription() {
+        let loaded = load_scenario(data_dir(), "cust-1/active-no-subscription").unwrap();
         assert_eq!(loaded.id, "SC-01");
         assert_eq!(loaded.state.customer_count(), 1);
         let customer = loaded
@@ -83,8 +87,8 @@ mod tests {
     }
 
     #[test]
-    fn loads_sc_02_with_subscription_and_charge() {
-        let loaded = load_scenario(data_dir(), "sc-02").unwrap();
+    fn loads_active_basic_recent_charge() {
+        let loaded = load_scenario(data_dir(), "cust-1/active-basic-recent-charge").unwrap();
         assert_eq!(loaded.id, "SC-02");
         let customer = loaded
             .state

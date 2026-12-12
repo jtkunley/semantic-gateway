@@ -18,7 +18,7 @@ handlers are still log-only. Rules come next.
 ## Layout
 
 ```text
-data/scenarios/             sc-01.json, sc-02.json, …
+data/scenarios/{customer}/  setup-named JSON (e.g. cust-1/active-no-subscription.json)
 src/
   commands/                 CLI prompt, clap one-shot, navigation tree/
   services/                 one run() file per operation (domain folders)
@@ -52,11 +52,11 @@ From the repo root:
 
 ## CLI
 
-Interactive prompt (default loads `data/scenarios/sc-01.json`):
+Interactive prompt (default: `cust-1/active-no-subscription`):
 
 ```text
 ./scripts/run
-cargo run -- --scenario sc-02
+cargo run -- --scenario cust-1/active-basic-recent-charge
 ```
 
 Navigation: enter a group (`billing`), run a leaf (`view`), `back` / `..`, `help`, `quit`.
@@ -65,7 +65,7 @@ One-shot (handlers log only for now):
 
 ```text
 cargo run -- billing view
-cargo run -- --scenario sc-02 billing view
+cargo run -- --scenario cust-1/active-basic-recent-charge billing view
 ```
 
 Command tree: `billing` · `subscription` · `account` · `support` (dispute / refund / subscription).
