@@ -18,13 +18,20 @@ Commands + services scaffolding. Service bodies are empty (log only).
 
 ```text
 src/
-  commands/              CLI prompt, navigation tree, clap one-shot
-  services/              business operations (billing, subscription, account, support)
+  commands/                 CLI prompt, navigation tree, clap one-shot
+  services/
+    billing/                view, dispute, refund
+    subscription/           activate, change, cancel
+    account/                update, lock, restore
+    support/
+      dispute/              begin_review, approve, reject, resolve
+      refund/               assess, complete
+      subscription/         suspend, restore
   lib.rs
   main.rs
 ```
 
-Later: domain entities, rules engine, scenarios/store under or beside `services/`.
+One file per service handler (`run()`). Later: domain entities, rules, scenarios/store.
 
 ## Prerequisites
 
