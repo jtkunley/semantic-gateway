@@ -12,26 +12,33 @@ weakening business authority.
 
 ## Status
 
-Commands + services scaffolding. Service bodies are empty (log only).
+Layer scaffolding in place. Service handlers and rule/domain bodies are empty
+(log-only or stub modules).
 
 ## Layout
 
 ```text
 src/
-  commands/                 CLI prompt, navigation tree, clap one-shot
-  services/
-    billing/                view, dispute, refund
-    subscription/           activate, change, cancel
-    account/                update, lock, restore
-    support/
-      dispute/              begin_review, approve, reject, resolve
-      refund/               assess, complete
-      subscription/         suspend, restore
+  commands/                 CLI prompt, clap one-shot, navigation tree/
+  services/                 one run() file per operation (domain folders)
+  domain/                   entity vocabulary (ids, account, charge, …)
+  rules/
+    gen/ bil/ sub/ acc/     one file per rule ID
+    composition/            CMP-001, CMP-002
+    lifecycle/              account, subscription, refund, dispute
+  store/                    in-memory state, inspect, mutate, reset
+  scenarios/                SC-01..SC-15 fixtures + catalog
+  error/                    reject, clarification
   lib.rs
   main.rs
+tests/
+  foundation/               F-A* acceptance (later)
+  support/                  shared fixtures (later)
 ```
 
-One file per service handler (`run()`). Later: domain entities, rules, scenarios/store.
+Call direction: `commands → services → domain + rules + store` (scenarios feed store).
+
+One file per responsibility.
 
 ## Prerequisites
 

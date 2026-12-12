@@ -1,0 +1,1 @@
+//! subscription lifecycle transitions (scaffold).

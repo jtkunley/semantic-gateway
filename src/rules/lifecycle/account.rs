@@ -1,0 +1,1 @@
+//! account lifecycle transitions (scaffold).
