@@ -47,6 +47,26 @@ From the repo root:
 ./scripts/run       # cargo run -- (extra args forwarded)
 ```
 
+## CLI
+
+Interactive prompt (default):
+
+```text
+./scripts/run
+# or: cargo run
+```
+
+Navigation: enter a group (`billing`), run a leaf (`view`), `back` / `..`, `help`, `quit`.
+
+One-shot (handlers log only for now):
+
+```text
+cargo run -- billing view
+cargo run -- support dispute begin-review
+```
+
+Command tree: `billing` · `subscription` · `account` · `support` (dispute / refund / subscription).
+
 ## Milestones
 
 1. **Foundation** — deterministic simulation, no AI (F1–F8).

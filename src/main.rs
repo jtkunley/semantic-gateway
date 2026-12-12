@@ -1,5 +1,17 @@
-//! CLI entry point (placeholder until Foundation interaction surface exists).
+//! CLI entry point — interactive prompt or one-shot commands.
+
+use tracing_subscriber::EnvFilter;
 
 fn main() {
-    println!("semantic-gateway: CLI not implemented yet");
+    tracing_subscriber::fmt()
+        .with_env_filter(
+            EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")),
+        )
+        .with_target(false)
+        .init();
+
+    if let Err(err) = semantic_gateway::cli::run() {
+        eprintln!("error: {err}");
+        std::process::exit(1);
+    }
 }
