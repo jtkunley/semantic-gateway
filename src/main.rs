@@ -10,7 +10,7 @@ fn main() {
         .with_target(false)
         .init();
 
-    if let Err(err) = semantic_gateway::cli::run() {
+    if let Err(err) = semantic_gateway::commands::run() {
         eprintln!("error: {err}");
         std::process::exit(1);
     }

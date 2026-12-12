@@ -4,7 +4,8 @@ use rustyline::error::ReadlineError;
 use rustyline::DefaultEditor;
 use tracing::{error, info};
 
-use super::handlers;
+use crate::services;
+
 use super::tree::{self, display_path, format_help, NavPath};
 
 pub fn run() -> Result<(), Box<dyn std::error::Error>> {
@@ -80,7 +81,7 @@ fn handle_line(path: &mut NavPath, line: &str) -> Result<bool, Box<dyn std::erro
     match tree::resolve(path, &tokens) {
         Ok((new_path, Some(command))) => {
             *path = parent_of(&new_path);
-            handlers::dispatch(command);
+            services::dispatch(command);
         }
         Ok((new_path, None)) => {
             *path = new_path;

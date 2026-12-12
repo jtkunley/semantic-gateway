@@ -1,11 +1,12 @@
-//! Foundation CLI: hierarchical prompt and one-shot command dispatch.
+//! Commands layer — CLI prompt, navigation tree, and one-shot dispatch.
 
-mod handlers;
 mod prompt;
-mod tree;
+pub mod tree;
 
 use clap::{Parser, Subcommand};
 use tracing::info;
+
+use crate::services;
 
 use self::tree::{
     AccountCmd, BillingCmd, Command, SupportCmd, SupportDisputeCmd, SupportRefundCmd,
@@ -128,7 +129,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         Some(other) => {
             let command = map_root(other);
             info!(event = "oneshot", "dispatching one-shot command");
-            handlers::dispatch(command);
+            services::dispatch(command);
             Ok(())
         }
     }

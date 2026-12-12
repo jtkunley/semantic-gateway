@@ -1,3 +1,4 @@
 //! Semantic Gateway — Foundation library crate.
 
-pub mod cli;
+pub mod commands;
+pub mod services;

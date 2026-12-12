@@ -1,13 +1,16 @@
-//! Empty command handlers — each logs invocation only.
+//! Business services — domain operations (empty stubs for now).
 
 pub mod account;
 pub mod billing;
 pub mod subscription;
 pub mod support;
 
-use crate::cli::tree::{AccountCmd, BillingCmd, Command, SupportCmd, SupportDisputeCmd, SupportRefundCmd, SupportSubscriptionCmd, SubscriptionCmd};
+use crate::commands::tree::{
+    AccountCmd, BillingCmd, Command, SupportCmd, SupportDisputeCmd, SupportRefundCmd,
+    SupportSubscriptionCmd, SubscriptionCmd,
+};
 
-/// Dispatch a resolved leaf command to its empty (log-only) handler.
+/// Route a resolved command to the matching service.
 pub fn dispatch(command: Command) {
     match command {
         Command::Billing(cmd) => match cmd {

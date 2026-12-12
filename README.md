@@ -12,24 +12,19 @@ weakening business authority.
 
 ## Status
 
-Scaffolding only. No business logic yet.
+Commands + services scaffolding. Service bodies are empty (log only).
 
-## Intended layout (not implemented)
+## Layout
 
 ```text
 src/
-  lib.rs                 crate root / public surface
-  domain/                entities, lifecycles, vocabulary
-  capabilities/          typed operations (BIL-*, SUB-*, ACC-*)
-  rules/                 GEN / BIL / SUB / ACC guards
-  scenarios/             SC-01..SC-15 fixtures and reset
-  store/                 in-memory state and inspection
-tests/
-  foundation/            F-A01..F-A27 acceptance cases
-  support/               shared fixtures
+  commands/              CLI prompt, navigation tree, clap one-shot
+  services/              business operations (billing, subscription, account, support)
+  lib.rs
+  main.rs
 ```
 
-CLI and interpretation layers come after Foundation acceptance.
+Later: domain entities, rules engine, scenarios/store under or beside `services/`.
 
 ## Prerequisites
 
