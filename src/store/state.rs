@@ -43,10 +43,6 @@ impl SimulationState {
         &mut self.customers
     }
 
-    pub(super) fn take_baseline(&mut self) -> Option<Snapshot> {
-        self.baseline.take()
-    }
-
     pub(super) fn set_baseline(&mut self, snapshot: Snapshot) {
         self.baseline = Some(snapshot);
     }
