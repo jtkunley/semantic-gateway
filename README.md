@@ -12,24 +12,25 @@ weakening business authority.
 
 ## Status
 
-CLI commands + service handlers (log-only) + domain models + in-memory store.
-Rules and scenarios are added only when implemented.
+CLI loads JSON scenario fixtures into the in-memory store on startup. Service
+handlers are still log-only. Rules come next.
 
 ## Layout
 
 ```text
+data/scenarios/             sc-01.json, sc-02.json, …
 src/
   commands/                 CLI prompt, clap one-shot, navigation tree/
   services/                 one run() file per operation (domain folders)
   domain/                   entity types, outcomes, structural validation
   store/                    simulation state, inspect, mutate, reset
+  scenarios/                JSON load → domain/store
   lib.rs
   main.rs
 ```
 
-**Planned** (create when filling in real code): `rules/`, `scenarios/`,
-`tests/foundation/`.  
-Call direction: `commands → services → domain + rules + store`.
+**Planned** (create when filling in real code): `rules/`, `tests/foundation/`.  
+Call direction: `commands → services → domain + rules + store` (scenarios feed store).
 
 One file per responsibility.
 
@@ -51,11 +52,11 @@ From the repo root:
 
 ## CLI
 
-Interactive prompt (default):
+Interactive prompt (default loads `data/scenarios/sc-01.json`):
 
 ```text
 ./scripts/run
-# or: cargo run
+cargo run -- --scenario sc-02
 ```
 
 Navigation: enter a group (`billing`), run a leaf (`view`), `back` / `..`, `help`, `quit`.
@@ -64,7 +65,7 @@ One-shot (handlers log only for now):
 
 ```text
 cargo run -- billing view
-cargo run -- support dispute begin-review
+cargo run -- --scenario sc-02 billing view
 ```
 
 Command tree: `billing` · `subscription` · `account` · `support` (dispute / refund / subscription).

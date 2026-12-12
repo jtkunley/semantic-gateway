@@ -3,10 +3,14 @@
 mod prompt;
 pub mod tree;
 
+use std::path::PathBuf;
+
 use clap::{Parser, Subcommand};
 use tracing::info;
 
+use crate::scenarios::load_scenario;
 use crate::services;
+use crate::store::SimulationState;
 
 use self::tree::{
     AccountCmd, BillingCmd, Command, SupportCmd, SupportDisputeCmd, SupportRefundCmd,
@@ -17,13 +21,22 @@ use self::tree::{
 #[command(
     name = "semantic-gateway",
     about = "Semantic Gateway — deterministic business simulation CLI",
-    long_about = "Interactive prompt by default. Pass a command path for one-shot execution.\n\n\
+    long_about = "Loads a JSON scenario into the in-memory store on startup.\n\
+Interactive prompt by default. Pass a command path for one-shot execution.\n\n\
 Examples:\n  \
   semantic-gateway\n  \
-  semantic-gateway billing view\n  \
-  semantic-gateway support dispute begin-review"
+  semantic-gateway --scenario sc-02\n  \
+  semantic-gateway billing view"
 )]
 pub struct Cli {
+    /// Scenario file stem under the data directory (e.g. sc-01 → sc-01.json)
+    #[arg(long, default_value = "sc-01")]
+    scenario: String,
+
+    /// Directory containing scenario JSON files
+    #[arg(long, default_value = "data/scenarios")]
+    data_dir: PathBuf,
+
     #[command(subcommand)]
     command: Option<RootCommand>,
 }
@@ -121,14 +134,22 @@ enum SupportSubscriptionAction {
     Restore,
 }
 
-/// Parse CLI args and run prompt or one-shot command.
+/// Parse CLI args, load scenario JSON, and run prompt or one-shot command.
 pub fn run() -> Result<(), Box<dyn std::error::Error>> {
     let cli = Cli::parse();
+    let loaded = load_scenario(&cli.data_dir, &cli.scenario)?;
     match cli.command {
-        None | Some(RootCommand::Prompt) => prompt::run(),
+        None | Some(RootCommand::Prompt) => prompt::run(loaded),
         Some(other) => {
             let command = map_root(other);
-            info!(event = "oneshot", "dispatching one-shot command");
+            info!(
+                event = "oneshot",
+                scenario_id = %loaded.id,
+                customers = loaded.state.customer_count(),
+                "dispatching one-shot command"
+            );
+            // State is loaded for future service use; handlers are still log-only.
+            let _state: SimulationState = loaded.state;
             services::dispatch(command);
             Ok(())
         }

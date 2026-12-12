@@ -2,5 +2,6 @@
 
 pub mod commands;
 pub mod domain;
+pub mod scenarios;
 pub mod services;
 pub mod store;
