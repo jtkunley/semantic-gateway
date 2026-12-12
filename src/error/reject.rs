@@ -1,1 +1,0 @@
-//! Rejection outcome helpers (scaffold).

@@ -12,8 +12,8 @@ weakening business authority.
 
 ## Status
 
-Layer scaffolding in place. Service handlers and rule/domain bodies are empty
-(log-only or stub modules).
+CLI commands + service handlers (log-only). Domain, rules, store, and scenarios
+are added only when implemented — no empty stub modules.
 
 ## Layout
 
@@ -21,22 +21,13 @@ Layer scaffolding in place. Service handlers and rule/domain bodies are empty
 src/
   commands/                 CLI prompt, clap one-shot, navigation tree/
   services/                 one run() file per operation (domain folders)
-  domain/                   entity vocabulary (ids, account, charge, …)
-  rules/
-    gen/ bil/ sub/ acc/     one file per rule ID
-    composition/            CMP-001, CMP-002
-    lifecycle/              account, subscription, refund, dispute
-  store/                    in-memory state, inspect, mutate, reset
-  scenarios/                SC-01..SC-15 fixtures + catalog
-  error/                    reject, clarification
   lib.rs
   main.rs
-tests/
-  foundation/               F-A* acceptance (later)
-  support/                  shared fixtures (later)
 ```
 
-Call direction: `commands → services → domain + rules + store` (scenarios feed store).
+**Planned** (create when filling in real code): `domain/`, `rules/`, `store/`,
+`scenarios/`, `error/`, `tests/foundation/`.  
+Call direction: `commands → services → domain + rules + store`.
 
 One file per responsibility.
 
