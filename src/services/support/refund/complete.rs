@@ -1,11 +1,16 @@
-//! Complete simulated refund.
+//! refund.complete (not implemented yet).
 
 use tracing::info;
 
-pub fn run() {
+use crate::domain::Outcome;
+use crate::services::session::Session;
+
+pub fn run(session: &mut Session<'_>) -> Outcome {
     info!(
         activity = "refund.complete",
+        customer = %session.customer_id,
         service = "support.refund.complete",
-        "service invoked (empty)"
+        "service invoked (not implemented)"
     );
+    Outcome::clarification("refund.complete is not implemented yet")
 }

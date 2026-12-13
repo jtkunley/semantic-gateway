@@ -5,19 +5,15 @@ use rustyline::DefaultEditor;
 use tracing::{error, info};
 
 use crate::customers::LoadedCustomer;
-use crate::services;
-use crate::store::SimulationState;
+use crate::domain::CustomerId;
+use crate::services::{self, Session};
 
-use super::tree::{self, display_path, format_help, NavPath};
+use super::tree::{self, display_path, format_help, Command, NavPath};
 
-pub fn run(loaded: LoadedCustomer) -> Result<(), Box<dyn std::error::Error>> {
-    let LoadedCustomer {
-        handle,
-        setup,
-        path,
-        state,
-    } = loaded;
-    let state: SimulationState = state;
+pub fn run(mut loaded: LoadedCustomer) -> Result<(), Box<dyn std::error::Error>> {
+    let handle = loaded.handle.clone();
+    let setup = loaded.setup.clone();
+    let path = loaded.path.clone();
 
     let mut rl = DefaultEditor::new()?;
     let mut nav: NavPath = Vec::new();
@@ -41,7 +37,7 @@ pub fn run(loaded: LoadedCustomer) -> Result<(), Box<dyn std::error::Error>> {
                     continue;
                 }
                 let _ = rl.add_history_entry(line);
-                if handle_line(&mut nav, line)? {
+                if handle_line(&mut loaded, &handle, &mut nav, line)? {
                     break;
                 }
             }
@@ -63,14 +59,19 @@ pub fn run(loaded: LoadedCustomer) -> Result<(), Box<dyn std::error::Error>> {
     info!(
         event = "prompt.exit",
         customer = %handle,
-        customers = state.customer_count(),
+        customers = loaded.state.customer_count(),
         "interactive prompt exited"
     );
     Ok(())
 }
 
 /// Returns `true` when the session should end.
-fn handle_line(path: &mut NavPath, line: &str) -> Result<bool, Box<dyn std::error::Error>> {
+fn handle_line(
+    loaded: &mut LoadedCustomer,
+    handle: &str,
+    path: &mut NavPath,
+    line: &str,
+) -> Result<bool, Box<dyn std::error::Error>> {
     let tokens: Vec<&str> = line.split_whitespace().collect();
     if tokens.is_empty() {
         return Ok(false);
@@ -99,26 +100,62 @@ fn handle_line(path: &mut NavPath, line: &str) -> Result<bool, Box<dyn std::erro
         _ => {}
     }
 
-    match tree::resolve(path, &tokens) {
+    // Prefer leaf match on the first token so `update email …` keeps trailing args.
+    let first = tokens[0];
+    match tree::resolve(path, &[first]) {
         Ok((new_path, Some(command))) => {
             *path = parent_of(&new_path);
-            services::dispatch(command);
+            let args = &tokens[1..];
+            dispatch_command(loaded, handle, command, args);
         }
-        Ok((new_path, None)) => {
-            *path = new_path;
-            if let Ok(node) = tree::node_at(path) {
-                if node.leaf.is_none() && !node.children.is_empty() {
-                    println!("{}", format_help(path));
+        Ok((_new_path, None)) => {
+            // Group navigation may use multiple tokens (e.g. support dispute).
+            match tree::resolve(path, &tokens) {
+                Ok((full_path, Some(command))) => {
+                    *path = parent_of(&full_path);
+                    dispatch_command(loaded, handle, command, &[]);
+                }
+                Ok((full_path, None)) => {
+                    *path = full_path;
+                    if let Ok(node) = tree::node_at(path) {
+                        if node.leaf.is_none() && !node.children.is_empty() {
+                            println!("{}", format_help(path));
+                        }
+                    }
+                }
+                Err(err) => {
+                    eprintln!("error: {err}");
+                    eprintln!("Try 'help' for commands at {}.", display_path(path));
                 }
             }
         }
-        Err(err) => {
-            eprintln!("error: {err}");
-            eprintln!("Try 'help' for commands at {}.", display_path(path));
-        }
+        Err(_) => match tree::resolve(path, &tokens) {
+            Ok((new_path, Some(command))) => {
+                *path = parent_of(&new_path);
+                dispatch_command(loaded, handle, command, &[]);
+            }
+            Ok((new_path, None)) => {
+                *path = new_path;
+                if let Ok(node) = tree::node_at(path) {
+                    if node.leaf.is_none() && !node.children.is_empty() {
+                        println!("{}", format_help(path));
+                    }
+                }
+            }
+            Err(err) => {
+                eprintln!("error: {err}");
+                eprintln!("Try 'help' for commands at {}.", display_path(path));
+            }
+        },
     }
 
     Ok(false)
+}
+
+fn dispatch_command(loaded: &mut LoadedCustomer, handle: &str, command: Command, args: &[&str]) {
+    let mut session = Session::new(CustomerId::new(handle), &mut loaded.state);
+    let outcome = services::dispatch(&mut session, command, args);
+    services::print_outcome(&outcome);
 }
 
 fn parent_of(path: &[String]) -> NavPath {

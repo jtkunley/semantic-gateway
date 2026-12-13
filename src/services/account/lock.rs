@@ -1,7 +1,16 @@
-//! ACC-LOCK — lock account.
+//! ACC-LOCK (not implemented yet).
 
 use tracing::info;
 
-pub fn run() {
-    info!(capability = "ACC-LOCK", service = "account.lock", "service invoked (empty)");
+use crate::domain::Outcome;
+use crate::services::session::Session;
+
+pub fn run(session: &mut Session<'_>) -> Outcome {
+    info!(
+        capability = "ACC-LOCK",
+        customer = %session.customer_id,
+        service = "account.lock",
+        "service invoked (not implemented)"
+    );
+    Outcome::clarification("ACC-LOCK is not implemented yet")
 }

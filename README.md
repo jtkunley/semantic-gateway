@@ -12,8 +12,9 @@ weakening business authority.
 
 ## Status
 
-CLI loads a canned customer by handle into the in-memory store. Service handlers
-are still log-only. Rules come next.
+CLI loads a canned customer by handle. `billing view` and `account update` use
+the in-memory store (with ACC-001 / ACC-003). Other services are not implemented
+yet.
 
 ## Layout
 
@@ -29,7 +30,7 @@ src/
   main.rs
 ```
 
-**Planned** (create when filling in real code): `rules/`, `tests/foundation/`.  
+**Planned:** more rules/services, `tests/foundation/`.  
 Call direction: `commands → services → domain + rules + store` (customers feed store).
 
 One file per responsibility.
@@ -78,6 +79,17 @@ cargo run -- --customer sam billing view
 Default customer is `alex` if omitted.
 
 Navigation: enter a group (`billing`), run a leaf (`view`), `back` / `..`, `help`, `quit`.
+
+```text
+# show charges
+./scripts/run jordan billing view
+
+# update profile (alex); sam is locked → ACC-001 reject
+./scripts/run alex account update --email alex.new@example.test
+./scripts/run sam account update --name "Sam"
+```
+
+In the prompt: `billing` → `view`, or `account` → `update email someone@example.test`.
 
 Command tree: `billing` · `subscription` · `account` · `support` (dispute / refund / subscription).
 

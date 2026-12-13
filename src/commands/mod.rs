@@ -9,8 +9,8 @@ use clap::{Parser, Subcommand};
 use tracing::info;
 
 use crate::customers::load_customer;
-use crate::services;
-use crate::store::SimulationState;
+use crate::domain::CustomerId;
+use crate::services::{self, Session};
 
 use self::tree::{
     AccountCmd, BillingCmd, Command, SupportCmd, SupportDisputeCmd, SupportRefundCmd,
@@ -90,7 +90,14 @@ enum SubscriptionAction {
 #[derive(Debug, Subcommand)]
 enum AccountAction {
     /// ACC-UPDATE — update profile
-    Update,
+    Update {
+        /// New display name
+        #[arg(long)]
+        name: Option<String>,
+        /// New contact email
+        #[arg(long)]
+        email: Option<String>,
+    },
     /// ACC-LOCK — lock account
     Lock,
     /// ACC-RESTORE — restore access
@@ -137,57 +144,81 @@ enum SupportSubscriptionAction {
 /// Parse CLI args, load canned customer, and run prompt or one-shot command.
 pub fn run() -> Result<(), Box<dyn std::error::Error>> {
     let cli = Cli::parse();
-    let loaded = load_customer(&cli.data_dir, &cli.customer)?;
+    let mut loaded = load_customer(&cli.data_dir, &cli.customer)?;
     match cli.command {
         None | Some(RootCommand::Prompt) => prompt::run(loaded),
         Some(other) => {
-            let command = map_root(other);
+            let (command, arg_storage) = map_root(other);
+            let args: Vec<&str> = arg_storage.iter().map(String::as_str).collect();
             info!(
                 event = "oneshot",
                 customer = %loaded.handle,
                 setup = %loaded.setup,
                 "dispatching one-shot command"
             );
-            let _state: SimulationState = loaded.state;
-            services::dispatch(command);
+            let mut session = Session::new(
+                CustomerId::new(loaded.handle.clone()),
+                &mut loaded.state,
+            );
+            let outcome = services::dispatch(&mut session, command, &args);
+            services::print_outcome(&outcome);
             Ok(())
         }
     }
 }
 
-fn map_root(cmd: RootCommand) -> Command {
+fn map_root(cmd: RootCommand) -> (Command, Vec<String>) {
     match cmd {
         RootCommand::Prompt => unreachable!("prompt handled above"),
-        RootCommand::Billing { action } => Command::Billing(match action {
-            BillingAction::View => BillingCmd::View,
-            BillingAction::Dispute => BillingCmd::Dispute,
-            BillingAction::Refund => BillingCmd::Refund,
-        }),
-        RootCommand::Subscription { action } => Command::Subscription(match action {
-            SubscriptionAction::Activate => SubscriptionCmd::Activate,
-            SubscriptionAction::Change => SubscriptionCmd::Change,
-            SubscriptionAction::Cancel => SubscriptionCmd::Cancel,
-        }),
-        RootCommand::Account { action } => Command::Account(match action {
-            AccountAction::Update => AccountCmd::Update,
-            AccountAction::Lock => AccountCmd::Lock,
-            AccountAction::Restore => AccountCmd::Restore,
-        }),
-        RootCommand::Support { action } => Command::Support(match action {
-            SupportAction::Dispute { action } => SupportCmd::Dispute(match action {
-                SupportDisputeAction::BeginReview => SupportDisputeCmd::BeginReview,
-                SupportDisputeAction::Approve => SupportDisputeCmd::Approve,
-                SupportDisputeAction::Reject => SupportDisputeCmd::Reject,
-                SupportDisputeAction::Resolve => SupportDisputeCmd::Resolve,
+        RootCommand::Billing { action } => (
+            Command::Billing(match action {
+                BillingAction::View => BillingCmd::View,
+                BillingAction::Dispute => BillingCmd::Dispute,
+                BillingAction::Refund => BillingCmd::Refund,
             }),
-            SupportAction::Refund { action } => SupportCmd::Refund(match action {
-                SupportRefundAction::Assess => SupportRefundCmd::Assess,
-                SupportRefundAction::Complete => SupportRefundCmd::Complete,
+            Vec::new(),
+        ),
+        RootCommand::Subscription { action } => (
+            Command::Subscription(match action {
+                SubscriptionAction::Activate => SubscriptionCmd::Activate,
+                SubscriptionAction::Change => SubscriptionCmd::Change,
+                SubscriptionAction::Cancel => SubscriptionCmd::Cancel,
             }),
-            SupportAction::Subscription { action } => SupportCmd::Subscription(match action {
-                SupportSubscriptionAction::Suspend => SupportSubscriptionCmd::Suspend,
-                SupportSubscriptionAction::Restore => SupportSubscriptionCmd::Restore,
+            Vec::new(),
+        ),
+        RootCommand::Account { action } => match action {
+            AccountAction::Update { name, email } => {
+                let mut args = Vec::new();
+                if let Some(name) = name {
+                    args.push("name".into());
+                    args.push(name);
+                } else if let Some(email) = email {
+                    args.push("email".into());
+                    args.push(email);
+                }
+                (Command::Account(AccountCmd::Update), args)
+            }
+            AccountAction::Lock => (Command::Account(AccountCmd::Lock), Vec::new()),
+            AccountAction::Restore => (Command::Account(AccountCmd::Restore), Vec::new()),
+        },
+        RootCommand::Support { action } => (
+            Command::Support(match action {
+                SupportAction::Dispute { action } => SupportCmd::Dispute(match action {
+                    SupportDisputeAction::BeginReview => SupportDisputeCmd::BeginReview,
+                    SupportDisputeAction::Approve => SupportDisputeCmd::Approve,
+                    SupportDisputeAction::Reject => SupportDisputeCmd::Reject,
+                    SupportDisputeAction::Resolve => SupportDisputeCmd::Resolve,
+                }),
+                SupportAction::Refund { action } => SupportCmd::Refund(match action {
+                    SupportRefundAction::Assess => SupportRefundCmd::Assess,
+                    SupportRefundAction::Complete => SupportRefundCmd::Complete,
+                }),
+                SupportAction::Subscription { action } => SupportCmd::Subscription(match action {
+                    SupportSubscriptionAction::Suspend => SupportSubscriptionCmd::Suspend,
+                    SupportSubscriptionAction::Restore => SupportSubscriptionCmd::Restore,
+                }),
             }),
-        }),
+            Vec::new(),
+        ),
     }
 }
