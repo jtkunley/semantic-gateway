@@ -26,11 +26,12 @@ src/
   domain/                   entity types, outcomes, structural validation
   store/                    simulation state, inspect, mutate, reset
   customers/                JSON load by handle → domain/store
+  rules/                    ACC-001, ACC-003 (more as services land)
   lib.rs
   main.rs
+tests/foundation/           one file per end-to-end flow
 ```
 
-**Planned:** more rules/services, `tests/foundation/`.  
 Call direction: `commands → services → domain + rules + store` (customers feed store).
 
 One file per responsibility.
@@ -58,6 +59,8 @@ From the repo root:
 ./scripts/test      # cargo test   (extra args forwarded)
 ./scripts/run       # cargo run -- (extra args forwarded)
 ```
+
+Foundation flows: `cargo test --test foundation`.
 
 ## CLI
 
